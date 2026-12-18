@@ -238,14 +238,22 @@ body.public-view .brand-copy p{display:none}
 #cloudBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#e8f1f7;border-bottom:1px solid #d5e2ec;padding:8px 18px;font-size:12px;color:#23445f}
 #cloudBar .toolbar{gap:7px}#cloudBar .btn{padding:7px 10px;font-size:12px}
 [hidden]{display:none!important}
+/* Akun karyawan: seluruh halaman tetap dapat dibuka, kontrol pengubahan data disembunyikan. */
+body.employee-view #cloudBar #syncCloudNow{display:none!important}
+body.employee-view #employeeForm,body.employee-view #manualForm,body.employee-view #fileSettingsForm{display:none!important}
+body.employee-view .emp-actions,body.employee-view #clearManual,body.employee-view #chooseFolder,body.employee-view #scanFolder,body.employee-view #autoToggle,body.employee-view #prepareRoster,body.employee-view #activateRoster,body.employee-view #cancelEmp,body.employee-view #employeeTemplate{display:none!important}
+body.employee-view .admin-only{display:none!important}
+#roleNotice{padding:9px 14px;background:#fff8e7;border-bottom:1px solid #ead8a6;color:#765313;font-size:12px}
+#passwordChangeBox{margin-top:12px;padding:12px;border:1px solid #d7e0e9;border-radius:10px;background:#f7fafc}
+#passwordChangeBox input{margin:5px 0;width:100%}
 </style></head>
 <body>
 <div id="publicBar"><span><strong>Dashboard T1 — Tampilan Publik</strong> • Data ringkasan operasional saja</span><button class="btn" id="showAdminLogin" type="button">Login Administrator</button></div>
 <section id="authGate">
  <form class="auth-card" id="loginForm">
   <h1>Dashboard Rapat T1</h1>
-  <p>Masuk menggunakan akun Firebase yang sudah terdaftar.</p>
-  <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="Alamat email"></div>
+  <p>Admin masuk dengan email. Karyawan masuk menggunakan nomor ID Card.</p>
+  <div class="field"><label for="loginEmail">Email Admin / ID Card Karyawan</label><input id="loginEmail" type="text" autocomplete="username" required placeholder="Email atau nomor ID Card"></div>
   <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Password Firebase"></div>
   <button class="btn" id="loginButton" type="submit">Masuk ke Dashboard</button>
   <button class="btn secondary" id="backPublicButton" type="button">Lihat Dashboard Publik</button>
@@ -265,6 +273,7 @@ body.public-view .brand-copy p{display:none}
  </div>
 </header>
 <div id="cloudBar" hidden><span id="cloudStatus">Firebase terhubung</span><div class="toolbar"><button class="btn secondary" id="syncCloudNow" type="button">Sinkronkan sekarang</button><button class="btn dark" id="logoutButton" type="button">Keluar</button></div></div>
+<div id="roleNotice" hidden>Mode karyawan — hanya dapat melihat data. Perubahan data hanya dapat dilakukan Admin.</div>
 <nav>
 <button class="active" data-page="dashboard">Dashboard</button><button data-page="baja">Baja Perlu Diproses</button><button data-page="employees">Data Karyawan</button><button data-page="manual">Input Manual</button><button data-page="files">File & Pengaturan</button><button data-page="meeting">Mode Rapat T1</button>
 </nav>
@@ -882,54 +891,28 @@ window.__T1_READY=loadDB().then(async()=>{folderHandle=await getKV('folderHandle
 </script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,updatePassword} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,collection,doc,getDoc,getDocs,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyDKusf_e0btLcMCqlg-5-rziSL8GMmf_Us',authDomain:'dashboard-rapat-t1.firebaseapp.com',projectId:'dashboard-rapat-t1',storageBucket:'dashboard-rapat-t1.firebasestorage.app',messagingSenderId:'484591980376',appId:'1:484591980376:web:2678f452cfdfc08d359f2d'};
+const ADMIN_UID='rZMa8JiXRxS6xhZHxPZveaEZLjD3';
 const app=initializeApp(firebaseConfig),auth=getAuth(app),firestore=getFirestore(app);
-const $=id=>document.getElementById(id);let currentUser=null,syncTimer=null,syncBusy=false,localPending=false,publicTimer=null;
+const $=id=>document.getElementById(id);let currentUser=null,currentRole=null,adminUid=ADMIN_UID,syncTimer=null,syncBusy=false,localPending=false,publicTimer=null;
 function status(message,isError=false){$('cloudStatus').textContent=message;$('cloudStatus').style.color=isError?'#b93838':'#23445f'}
-function setSignedIn(user){currentUser=user||null;document.body.classList.toggle('public-view',!user);$('authGate').hidden=!!user;$('appShell').hidden=false;$('cloudBar').hidden=!user;$('publicBar').hidden=!!user;if(user)$('publicBajaSummary').hidden=true}
-function paths(){const root=`dashboardT1/${currentUser.uid}`;return {root,meta:doc(firestore,root,'meta','main'),kv:collection(firestore,root,'kv'),employees:collection(firestore,root,'employees'),manual:collection(firestore,root,'manual')}}
+function setSignedIn(user){currentUser=user||null;document.body.classList.toggle('public-view',!user);document.body.classList.toggle('employee-view',!!user&&currentRole==='employee');$('authGate').hidden=!!user;$('appShell').hidden=false;$('cloudBar').hidden=!user;$('publicBar').hidden=!!user;$('roleNotice').hidden=!(user&&currentRole==='employee');if(user)$('publicBajaSummary').hidden=true}
+function paths(){const root=`dashboardT1/${adminUid}`;return {root,meta:doc(firestore,root,'meta','main'),kv:collection(firestore,root,'kv'),employees:collection(firestore,root,'employees'),manual:collection(firestore,root,'manual')}}
 async function commitInChunks(ops){for(let i=0;i<ops.length;i+=450){const batch=writeBatch(firestore);ops.slice(i,i+450).forEach(op=>op(batch));await batch.commit()}}
-async function publishPublicSnapshot(){
- if(!currentUser)return;
- const safe=await window.__T1.exportPublicSnapshot();
- await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').then(async ({setDoc})=>{
-  await setDoc(doc(firestore,'publicDashboard','current'),{...safe,publishedAt:serverTimestamp(),publisherUid:currentUser.uid});
- });
-}
-async function pushCloud(){if(!currentUser||syncBusy)return;syncBusy=true;try{await window.__T1_READY;const snap=await window.__T1.exportSnapshot(),p=paths();const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const ops=[];
- const kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));
- for(const d of oldKv.docs)if(!kvIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldEmp.docs)if(!empIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldManual.docs)if(!manualIds.has(d.id))ops.push(b=>b.delete(d.ref));
- for(const item of snap.kv)ops.push(b=>b.set(doc(p.kv,String(item.key)),{value:item.value}));
- for(const item of snap.employees)ops.push(b=>b.set(doc(p.employees,String(item.id)),item));
- for(const item of snap.manual)ops.push(b=>b.set(doc(p.manual,String(item.id)),item));
- ops.push(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:currentUser.uid}));await commitInChunks(ops);await publishPublicSnapshot();localPending=false;status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));
- }catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}finally{syncBusy=false}}
-async function pullCloud(){if(!currentUser)return;await window.__T1_READY;const p=paths(),meta=await getDoc(p.meta);if(!meta.exists()){await pushCloud();return}status('Mengambil data terbaru dari Firebase…');const [kvDocs,empDocs,manualDocs]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const snapshot={kv:kvDocs.docs.map(d=>({key:d.id,value:d.data().value})),employees:empDocs.docs.map(d=>d.data()),manual:manualDocs.docs.map(d=>d.data())};await window.__T1.importSnapshot(snapshot);status('Data Firebase berhasil dimuat • '+new Date().toLocaleTimeString('id-ID'))}
-function schedulePush(){if(!currentUser||window.__t1ApplyingCloud)return;localPending=true;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,1800)}
+async function publishPublicSnapshot(){if(!currentUser||currentRole!=='admin')return;const safe=await window.__T1.exportPublicSnapshot();await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').then(async ({setDoc})=>{await setDoc(doc(firestore,'publicDashboard','current'),{...safe,publishedAt:serverTimestamp(),publisherUid:ADMIN_UID});});}
+async function pushCloud(){if(!currentUser||currentRole!=='admin'||syncBusy)return;syncBusy=true;try{await window.__T1_READY;const snap=await window.__T1.exportSnapshot(),p=paths();const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const ops=[];const kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));for(const d of oldKv.docs)if(!kvIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldEmp.docs)if(!empIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldManual.docs)if(!manualIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const item of snap.kv)ops.push(b=>b.set(doc(p.kv,String(item.key)),{value:item.value}));for(const item of snap.employees)ops.push(b=>b.set(doc(p.employees,String(item.id)),item));for(const item of snap.manual)ops.push(b=>b.set(doc(p.manual,String(item.id)),item));ops.push(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:ADMIN_UID}));await commitInChunks(ops);await publishPublicSnapshot();localPending=false;status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));}catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}finally{syncBusy=false}}
+async function pullCloud(){if(!currentUser)return;await window.__T1_READY;const p=paths(),meta=await getDoc(p.meta);if(!meta.exists()){if(currentRole==='admin'){await pushCloud();return}throw new Error('Database Admin belum memiliki data. Minta Admin melakukan sinkronisasi.')}status('Mengambil data terbaru dari database Admin…');const [kvDocs,empDocs,manualDocs]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const snapshot={kv:kvDocs.docs.map(d=>({key:d.id,value:d.data().value})),employees:empDocs.docs.map(d=>d.data()),manual:manualDocs.docs.map(d=>d.data())};await window.__T1.importSnapshot(snapshot);status('Data terbaru berhasil dimuat • '+new Date().toLocaleTimeString('id-ID'))}
+function schedulePush(){if(!currentUser||currentRole!=='admin'||window.__t1ApplyingCloud)return;localPending=true;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,1800)}
 window.__t1CloudNotify=schedulePush;
-async function pullPublic(){
- try{
-  status('Memuat ringkasan publik…');
-  const snap=await getDoc(doc(firestore,'publicDashboard','current'));
-  if(snap.exists()){
-   await window.__T1_READY;
-   window.__T1.applyPublicSnapshot(snap.data());
-   $('status').textContent='Data ringkasan publik berhasil diperbarui.';
-  }else{
-   await window.__T1_READY;
-   window.__T1.applyPublicSnapshot({boardData:{},boardMeta:{months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4'],days:[10,11,12,13,14,15,16]},bajaSummary:{total:0,lebar:0,balok:0}});
-   $('status').textContent='Belum ada data yang dipublikasikan administrator.';
-  }
- }catch(e){console.error(e);$('status').textContent='Data publik belum dapat dimuat: '+(e.message||e.code||'periksa koneksi dan Firestore Rules');}
-}
+async function pullPublic(){try{status('Memuat ringkasan publik…');const snap=await getDoc(doc(firestore,'publicDashboard','current'));if(snap.exists()){await window.__T1_READY;window.__T1.applyPublicSnapshot(snap.data());$('status').textContent='Data ringkasan publik berhasil diperbarui.';}else{await window.__T1_READY;window.__T1.applyPublicSnapshot({boardData:{},boardMeta:{months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4'],days:[10,11,12,13,14,15,16]},bajaSummary:{total:0,lebar:0,balok:0}});$('status').textContent='Belum ada data yang dipublikasikan administrator.';}}catch(e){console.error(e);$('status').textContent='Data publik belum dapat dimuat: '+(e.message||e.code||'periksa koneksi dan Firestore Rules');}}
 $('showAdminLogin').addEventListener('click',()=>{document.body.classList.remove('public-view');$('publicBar').hidden=true;$('appShell').hidden=true;$('authGate').hidden=false;});
-$('backPublicButton').addEventListener('click',()=>{ $('authGate').hidden=true; $('appShell').hidden=false; document.body.classList.add('public-view'); pullPublic(); });
-$('loginForm').addEventListener('submit' ,async e=>{e.preventDefault();$('loginButton').disabled=true;$('authStatus').textContent='Sedang masuk…';try{await signInWithEmailAndPassword(auth,$('loginEmail').value.trim(),$('loginPassword').value)}catch(err){$('authStatus').textContent=err.code==='auth/invalid-credential'?'Email atau password salah.':(err.message||'Gagal masuk.')}finally{$('loginButton').disabled=false}});
+$('backPublicButton').addEventListener('click',()=>{$('authGate').hidden=true;$('appShell').hidden=false;document.body.classList.add('public-view');pullPublic();});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;$('authStatus').textContent='Sedang masuk…';let identity=$('loginEmail').value.trim();if(/^\d{5,}$/.test(identity))identity=identity+'@karyawan-t1.firebaseapp.com';try{await signInWithEmailAndPassword(auth,identity,$('loginPassword').value);}catch(err){$('authStatus').textContent=err.code==='auth/invalid-credential'?'Email/ID Card atau password salah.':(err.message||'Gagal masuk.');}finally{$('loginButton').disabled=false;}});
 $('logoutButton').addEventListener('click',async()=>{try{await signOut(auth)}catch(e){status('Gagal keluar: '+e.message,true)}});
-$('syncCloudNow').addEventListener('click',async()=>{if(!currentUser)return;$('syncCloudNow').disabled=true;try{if(localPending)await pushCloud();await pullCloud()}finally{$('syncCloudNow').disabled=false}});
-onAuthStateChanged(auth,async user=>{setSignedIn(user);if(!user){clearTimeout(syncTimer);if(publicTimer)clearInterval(publicTimer);$('authStatus').textContent='';await pullPublic();publicTimer=setInterval(()=>pullPublic(),60000);return}if(publicTimer)clearInterval(publicTimer);try{await window.__T1_READY;status('Menghubungkan ke Firebase…');await pullCloud();window.__t1CloudNotify=schedulePush;}catch(e){console.error(e);status('Gagal memuat Firebase: '+e.message,true)} });
-// Kirim perubahan lokal secara berkala; folder Excel tetap dibaca dari komputer sumber.
-setInterval(()=>{if(!currentUser)return;if(localPending)pushCloud();else if(!syncBusy)pullCloud().catch(e=>status('Gagal mengambil pembaruan: '+e.message,true))},60000);
+$('syncCloudNow').addEventListener('click',async()=>{if(!currentUser||currentRole!=='admin')return;$('syncCloudNow').disabled=true;try{if(localPending)await pushCloud();await pullCloud()}finally{$('syncCloudNow').disabled=false}});
+onAuthStateChanged(auth,async user=>{if(!user){currentRole=null;adminUid=ADMIN_UID;setSignedIn(null);clearTimeout(syncTimer);if(publicTimer)clearInterval(publicTimer);$('authStatus').textContent='';await pullPublic();publicTimer=setInterval(()=>pullPublic(),60000);return;}try{const token=await user.getIdTokenResult(true);currentRole=token.claims.role||null;adminUid=currentRole==='admin'?user.uid:(token.claims.adminUid||ADMIN_UID);if(currentRole!=='admin'&&currentRole!=='employee')throw new Error('Akun belum memiliki peran Admin/Karyawan. Hubungi administrator.');if(currentRole==='admin'&&user.uid!==ADMIN_UID)throw new Error('UID akun Admin tidak sesuai konfigurasi.');if(publicTimer)clearInterval(publicTimer);setSignedIn(user);await window.__T1_READY;status('Menghubungkan ke database bersama…');await pullCloud();window.__t1CloudNotify=schedulePush;}catch(e){console.error(e);status('Gagal memuat Firebase: '+e.message,true);$('authStatus').textContent=e.message;}}
+);
+setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)pushCloud();else if(!syncBusy)pullCloud().catch(e=>status('Gagal mengambil pembaruan: '+e.message,true));},60000);
 </script></body></html>
