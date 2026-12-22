@@ -301,38 +301,20 @@ body.employee-view .admin-only{display:none!important}
 
 
 
-/* === Grafik mingguan/bulanan: tampilan lebih jelas dan konsisten === */
-#weeklyPieCards,#monthlyPieCards,#weeklyMeetingPieCards,#monthlyMeetingPieCards{
- display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px
-}
+/* Penyempurnaan terbatas: grafik mingguan dan bulanan */
 #weeklyPieCards .shift-pie-card,#monthlyPieCards .shift-pie-card,
 #weeklyMeetingPieCards .meeting-chart,#monthlyMeetingPieCards .meeting-chart{
- position:relative;overflow:hidden;border:1px solid #d7e4ef;border-radius:16px;
- background:linear-gradient(155deg,#fff 0%,#f3f8fc 100%);
- box-shadow:0 7px 22px rgba(16,43,70,.07);padding:15px;transition:transform .2s ease,box-shadow .2s ease
-}
-#weeklyPieCards .shift-pie-card:hover,#monthlyPieCards .shift-pie-card:hover,
-#weeklyMeetingPieCards .meeting-chart:hover,#monthlyMeetingPieCards .meeting-chart:hover{
- transform:translateY(-2px);box-shadow:0 12px 26px rgba(16,43,70,.12)
+ background:linear-gradient(160deg,#ffffff 0%,#f6fbff 100%);
+ border:1px solid #d8e5ef!important;
+ box-shadow:0 8px 22px rgba(25,70,105,.07)!important;
 }
 #weeklyPieCards .shift-pie-card h4,#monthlyPieCards .shift-pie-card h4,
 #weeklyMeetingPieCards .meeting-chart h3,#monthlyMeetingPieCards .meeting-chart h3{
- color:#123b5b;font-size:15px;font-weight:800;margin:0 0 10px
+ color:#173b56;letter-spacing:.2px;font-weight:750;
 }
-#weeklyPieCards canvas,#monthlyPieCards canvas{max-height:205px}
-#weeklyPieCards .shift-values,#monthlyPieCards .shift-values{margin-top:12px;gap:7px}
-#weeklyPieCards .shift-value,#monthlyPieCards .shift-value{
- background:#fff;border:1px solid #e5edf4;border-radius:8px;padding:7px 9px
+#weeklyPieCards .shift-values,#monthlyPieCards .shift-values{
+ margin-top:12px;border-top:1px solid #e5edf3;padding-top:7px;
 }
-#weeklyPieCards .shift-value strong,#monthlyPieCards .shift-value strong{color:#087b83}
-#weeklyChartPeriod,#monthlyChartPeriod,#meetingWeeklyPeriod,#meetingMonthlyPeriod{
- display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 11px;
- background:#e8f4fb;color:#145477;font-size:12px;font-weight:700
-}
-@media(max-width:850px){
- #weeklyPieCards,#monthlyPieCards,#weeklyMeetingPieCards,#monthlyMeetingPieCards{grid-template-columns:1fr}
-}
-
 </style></head>
 <body>
 <div id="publicBar"><span><strong>Dashboard T1 — Tampilan Publik</strong> • Data ringkasan operasional saja</span><div class="toolbar"><button class="btn dark" id="publicDashboardPresentBtn" type="button">⛶ Presentasi Layar Penuh</button><button class="btn" id="showAdminLogin" type="button">Login Administrator</button></div></div>
@@ -405,8 +387,8 @@ body.employee-view .admin-only{display:none!important}
   <div class="shift-pies" id="shiftPieCards"></div>
  </section>
  <section class="panel" id="periodPiePanel">
-  <div class="sectionhead"><div><h2>Grafik Lingkaran Mingguan dan Bulanan</h2><span class="note" id="periodChartNote">Grafik mingguan otomatis membaca kolom M1–M4 dan memilih kolom terakhir yang terisi. Grafik bulanan hanya membaca kolom Bulan ini.</span></div></div>
-  <div class="sectionhead"><div><h3 id="weeklyChartTitle">Pencapaian Mingguan</h3><span class="note" id="weeklyChartPeriod">Kolom terakhir terisi (M1–M4)</span></div></div>
+  <div class="sectionhead"><div><h2>Grafik Lingkaran Mingguan dan Bulanan</h2><span class="note" id="periodChartNote">Grafik mingguan membaca kolom terakhir yang terisi dari M1–M4 saja. Grafik bulanan hanya membaca kolom Bulan ini.</span></div></div>
+  <div class="sectionhead"><div><h3 id="weeklyChartTitle">Pencapaian Mingguan</h3><span class="note" id="weeklyChartPeriod">Minggu terbaru yang tersedia</span></div></div>
   <div class="shift-pies" id="weeklyPieCards"></div>
   <div class="sectionhead" style="margin-top:18px"><div><h3>Pencapaian Bulanan</h3><span class="note" id="monthlyChartPeriod">Bulan berjalan</span></div></div>
   <div class="shift-pies" id="monthlyPieCards"></div>
@@ -487,7 +469,7 @@ body.employee-view .admin-only{display:none!important}
   <section class="meeting-slide active" data-slide="0" aria-label="Slide 1: Ringkasan dan grafik">
    <div class="meeting-slide-heading"><span>SLIDE 1 / 3</span><h2>RINGKASAN & GRAFIK KINERJA</h2><p>Indikator utama dan pencapaian Shift A, B, dan C.</p></div>
  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">KINERJA OPERASIONAL</span><h2>Grafik Lingkaran Pencapaian per Shift</h2><p>Ringkasan indikator harian untuk Shift A, B, dan C.</p></div><div class="meeting-charts" id="meetingCharts"></div></section>
-  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN MINGGUAN</span><h2 id="meetingWeeklyTitle">Grafik Mingguan</h2><p id="meetingWeeklyPeriod">Kolom terakhir terisi dari M1–M4.</p></div><div class="meeting-charts" id="weeklyMeetingPieCards"></div></section>
+  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN MINGGUAN</span><h2 id="meetingWeeklyTitle">Grafik Mingguan</h2><p id="meetingWeeklyPeriod">Minggu terakhir yang terisi (M1–M4).</p></div><div class="meeting-charts" id="weeklyMeetingPieCards"></div></section>
   <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN BULANAN</span><h2>Grafik Bulanan</h2><p id="meetingMonthlyPeriod">Data bulan berjalan.</p></div><div class="meeting-charts" id="monthlyMeetingPieCards"></div></section>
 
   </section>
@@ -715,18 +697,30 @@ function dashboardDailyValue(i,shift){
  if(value===null||value===undefined||value===''||value==='/'||value==='OFF')return null;
  return value;
 }
+// ATURAN TETAP GRAFIK MINGGUAN T1:
+// Sumber hanya empat kolom pertama pada area mingguan: M1, M2, M3, M4.
+// Pilih kolom paling kanan yang memiliki setidaknya satu nilai valid.
+// Elemen kelima pada array lama tidak pernah dibaca karena pada sheet T1
+// kolom setelah M4 sudah masuk ke area tanggal harian, bukan M5.
 function latestAvailableWeekIndex(){
- // Grafik mingguan hanya boleh membaca kolom M1 sampai M4.
- // Pilih kolom paling kanan yang memiliki minimal satu nilai; M5 dan kolom lain diabaikan.
- const weekIndexes=(boardMeta.weeks||[])
-  .map((label,index)=>({label:String(label??'').trim().toUpperCase(),index}))
-  .filter(x=>/^M[1-4]$/.test(x.label))
-  .sort((a,b)=>Number(a.label.slice(1))-Number(b.label.slice(1)));
- for(let k=weekIndexes.length-1;k>=0;k--){
-  const w=weekIndexes[k].index;
+ const weeklyColumns=[0,1,2,3];
+ for(let k=weeklyColumns.length-1;k>=0;k--){
+  const w=weeklyColumns[k];
   if(IND.some((it,i)=>shifts.some(sh=>hasIndicatorValue((boardData[i+'-'+sh]?.weeks||[])[w]))))return w;
  }
  return -1;
+}
+function weeklyChartValue(i,sh){
+ const index=latestAvailableWeekIndex();
+ if(index<0)return null;
+ const values=boardData[i+'-'+sh]?.weeks||[];
+ return hasIndicatorValue(values[index])?values[index]:null;
+}
+// ATURAN TETAP GRAFIK BULANAN T1: hanya nilai dari kolom "Bulan ini"
+// (kolom J pada sheet T1), tidak pernah mengambil M1-M4 atau bulan sebelumnya.
+function monthlyChartValue(i,sh){
+ const value=boardData[i+'-'+sh]?.month;
+ return hasIndicatorValue(value)?value:null;
 }
 function renderPeriodPieSet(containerId,periodLabel,getValue,chartPrefix){
  const host=$(containerId);if(!host)return;
@@ -766,12 +760,12 @@ function renderCharts(){
   charts['pie'+sh]=new Chart($('pieShift'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
  });
  const weekIndex=latestAvailableWeekIndex();
- const weekName=weekIndex>=0?String(boardMeta.weeks?.[weekIndex]||('M'+(weekIndex+1))).toUpperCase():'Belum ada data M1–M4';
- const weekTitle=$('weeklyChartPeriod');if(weekTitle)weekTitle.textContent='Sumber data: '+weekName+' (kolom terakhir terisi dari M1–M4)';
+ const weekName=weekIndex>=0?(boardMeta.weeks?.[weekIndex]||('M'+(weekIndex+1))):'Belum ada data mingguan';
+ const weekTitle=$('weeklyChartPeriod');if(weekTitle)weekTitle.textContent='Sumber data: '+weekName+' (minggu terakhir yang terisi)';
  const monthName=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
  const monthTitle=$('monthlyChartPeriod');if(monthTitle)monthTitle.textContent='Sumber data: kolom Bulan ini • '+monthName;
- renderPeriodPieSet('weeklyPieCards','mingguan',(i,sh)=>weekIndex<0?null:(boardData[i+'-'+sh]?.weeks||[])[weekIndex],'weeklyPie');
- renderPeriodPieSet('monthlyPieCards','bulanan',(i,sh)=>boardData[i+'-'+sh]?.month??null,'monthlyPie');
+ renderPeriodPieSet('weeklyPieCards','mingguan',weeklyChartValue,'weeklyPie');
+ renderPeriodPieSet('monthlyPieCards','bulanan',monthlyChartValue,'monthlyPie');
 }
 function renderAll(){
  fillEmployeeCatalog();renderBoard();renderCharts();
@@ -1044,11 +1038,11 @@ function renderMeeting(){
   meetingCharts[sh]=new Chart($('meetingPie'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
  });
  const meetingWeekIndex=latestAvailableWeekIndex();
- const meetingWeekName=meetingWeekIndex>=0?String(boardMeta.weeks?.[meetingWeekIndex]||('M'+(meetingWeekIndex+1))).toUpperCase():'Belum ada data M1–M4';
- const mw=$('meetingWeeklyPeriod');if(mw)mw.textContent='Sumber data: '+meetingWeekName+' • kolom terakhir terisi dari M1–M4';
+ const meetingWeekName=meetingWeekIndex>=0?(boardMeta.weeks?.[meetingWeekIndex]||('M'+(meetingWeekIndex+1))):'Belum ada data mingguan';
+ const mw=$('meetingWeeklyPeriod');if(mw)mw.textContent='Sumber data: '+meetingWeekName+' • minggu terakhir terisi';
  const mm=$('meetingMonthlyPeriod');if(mm)mm.textContent='Sumber data: kolom Bulan ini • '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
- renderMeetingPeriodPieSet('weeklyMeetingPieCards',(i,sh)=>meetingWeekIndex<0?null:(boardData[i+'-'+sh]?.weeks||[])[meetingWeekIndex],'meetWeek');
- renderMeetingPeriodPieSet('monthlyMeetingPieCards',(i,sh)=>boardData[i+'-'+sh]?.month??null,'meetMonth');
+ renderMeetingPeriodPieSet('weeklyMeetingPieCards',weeklyChartValue,'meetWeek');
+ renderMeetingPeriodPieSet('monthlyMeetingPieCards',monthlyChartValue,'meetMonth');
  renderRotationPlanStatus();
  const rosterSource=activeRoster&&Array.isArray(activeRoster.employees)?activeRoster.employees:employees;
  const rosterShifts=['A','B','C','R'];
@@ -1487,8 +1481,8 @@ setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)p
  "Ringkasan jumlah saja; rincian pelanggan, nomor tungku, defect, dan data personel tidak dipublikasikan。":"仅显示数量摘要；客户、炉号、缺陷和员工详细资料不公开。",
  "Ringkasan jumlah saja; rincian pelanggan, nomor tungku, defect, dan data personel tidak dipublikasikan.":"仅显示数量摘要；客户、炉号、缺陷和员工详细资料不公开。",
  "Setiap lingkaran menunjukkan jumlah indikator yang mencapai target. Nilai aktual masing-masing indikator ditampilkan di bawah grafik.":"每个圆环显示达到目标的指标数量。各项指标的实际数值显示在图表下方。",
- "Grafik mingguan otomatis membaca kolom M1–M4 dan memilih kolom terakhir yang terisi. Grafik bulanan hanya membaca kolom Bulan ini.":"每周图表自动采用最近一个有数据的星期（M1–M5）。月度图表仅采用本月数据。",
- "Kolom terakhir terisi (M1–M4)":"最近一个有数据的星期",
+ "Grafik mingguan membaca kolom terakhir yang terisi dari M1–M4 saja. Grafik bulanan hanya membaca kolom Bulan ini.":"每周图表自动采用最近一个有数据的星期（M1–M5）。月度图表仅采用本月数据。",
+ "Minggu terbaru yang tersedia":"最近一个有数据的星期",
  "Bulan berjalan":"本月",
  "Sumber data belum dimuat":"数据源尚未加载",
  "Format mengikuti gambar acuan. Nilai manual dapat diedit melalui menu Input Manual.":"格式按照参考图片。手动数值可通过“手动录入”菜单修改。",
@@ -1505,7 +1499,7 @@ setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)p
  "Indikator utama dan pencapaian Shift A, B, dan C.":"A班、B班和C班的主要指标及完成情况。",
  "Ringkasan indikator harian untuk Shift A, B, dan C.":"A班、B班和C班的每日指标摘要。",
  "Grafik Mingguan":"每周图表",
- "Kolom terakhir terisi dari M1–M4.":"最近一个有数据的星期（M1–M5）。",
+ "Minggu terakhir yang terisi (M1–M4).":"最近一个有数据的星期（M1–M5）。",
  "Grafik Bulanan":"月度图表",
  "Data bulan berjalan.":"本月数据。",
  "SLIDE 2 / 3":"幻灯片 2 / 3",
